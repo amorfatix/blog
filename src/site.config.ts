@@ -20,9 +20,9 @@ export const siteConfig = {
    */
   giscus: {
     repo: 'amorfatix/blog',
-    repoId: '',
+    repoId: 'R_kgDOWFPkbg',
     category: 'Announcements',
-    categoryId: '',
+    categoryId: 'DIC_kwDOWFPkbs4DMjkv',
     mapping: 'pathname',
     lang: 'zh-CN',
   },
