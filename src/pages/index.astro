@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import { siteConfig } from '../site.config';
+import { getPublishedPosts, getYear } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const y = getYear(post.data.pubDate);
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(post);
+}
+const days = Math.max(1, Math.round((Date.now() / 1000 - siteConfig.startTimestamp) / 86400));
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero-avatar emoji fade-up">{siteConfig.emoji}</div>
+    <h1 class="hero-title fade-up d1">{siteConfig.title}</h1>
+    <p class="hero-sub fade-up d2">{siteConfig.subtitle}</p>
+    <div class="hero-code fade-up d3">
+      <div><span class="k">const</span> <span class="f">me</span> = {'{'} posts: <span class="n">{posts.length}</span>, topics: [<span class="s">'折腾'</span>, <span class="s">'学习笔记'</span>, <span class="s">'周记'</span>] {'}'};</div>
+      <div><span class="c">// 写于 {days} 天里的碎片</span></div>
+    </div>
+  </section>
+
+  <section class="content-col" aria-label="文章列表">
+    {
+      Array.from(byYear.entries()).map(([year, list]) => (
+        <div class="year-block">
+          <h2 class="year-label">
+            <b>{year}</b>
+            <span>{list.length} posts</span>
+          </h2>
+          <ul class="post-list">
+            {list.map((post) => (
+              <PostRow post={post} />
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+</BaseLayout>

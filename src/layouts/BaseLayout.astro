@@ -1,0 +1,167 @@
+---
+import { siteConfig } from '../site.config';
+import 'lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/quiet-light.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  canonicalPath = Astro.url.pathname,
+} = Astro.props;
+
+const pageTitle = title
+  ? `${title} · ${siteConfig.title}`
+  : `${siteConfig.emoji} ${siteConfig.title}`;
+const currentPath = Astro.url.pathname;
+const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.title} RSS`}
+      href="/rss.xml"
+    />
+    <script is:inline>
+      (() => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch {}
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label={siteConfig.title}>
+          <span class="emoji">{siteConfig.emoji}</span>
+          <span class="brand-text">{siteConfig.title}</span>
+        </a>
+        <nav class="nav-wrap" aria-label="主导航">
+          {
+            siteConfig.nav.map((item) => {
+              const isActive =
+                item.href === '/'
+                  ? currentPath === '/' || currentPath.startsWith('/posts/')
+                  : currentPath.startsWith(item.href);
+              return (
+                <a class:list={['nav-link', { active: isActive }]} href={item.href}>
+                  {item.label}
+                </a>
+              );
+            })
+          }
+          <a class="nav-link nav-rss" href="/rss.xml">RSS</a>
+          <button id="theme-toggle" class="icon-btn" type="button" title="切换浅色 / 深色" aria-label="切换主题">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="page-main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p class="footer-note">松球满地任君取 · 坐枝松鼠点头忙</p>
+      <div class="statusbar">
+        <div class="statusbar-group">
+          <span>⎇ main</span>
+          <span>© {new Date().getFullYear()} {siteConfig.author}</span>
+          <span id="site-days">已运行 -- 天</span>
+        </div>
+        <div class="statusbar-group">
+          <a href="/rss.xml">RSS</a>
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{siteConfig.icp}</a>
+          <span>UTF-8</span>
+          <span>Quiet Light</span>
+        </div>
+      </div>
+    </footer>
+
+    <div id="img-lightbox" class="lightbox" aria-hidden="true">
+      <img id="img-lightbox-target" src="" alt="" />
+    </div>
+
+    <script is:inline define:vars={{ startTimestamp: siteConfig.startTimestamp }}>
+      (() => {
+        const root = document.documentElement;
+        const btn = document.getElementById('theme-toggle');
+        const store = (v) => { try { localStorage.setItem('theme', v); } catch {} };
+        btn?.addEventListener('click', () => {
+          const isDark = root.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            root.removeAttribute('data-theme');
+            store('light');
+          } else {
+            root.setAttribute('data-theme', 'dark');
+            store('dark');
+          }
+        });
+
+        const daysEl = document.getElementById('site-days');
+        if (daysEl) {
+          const days = Math.max(
+            1,
+            Math.round((Date.now() / 1000 - startTimestamp) / 86400),
+          );
+          daysEl.textContent = `已运行 ${days} 天`;
+        }
+
+        // Header border + reading progress
+        const header = document.getElementById('site-header');
+        const bar = document.getElementById('progress');
+        const article = document.querySelector('.prose');
+        const onScroll = () => {
+          header?.classList.toggle('scrolled', window.scrollY > 8);
+          if (bar && article) {
+            const rect = article.getBoundingClientRect();
+            const total = rect.height - window.innerHeight * 0.6;
+            const ratio = Math.min(1, Math.max(0, -rect.top / Math.max(total, 1)));
+            bar.style.transform = `scaleX(${ratio})`;
+          }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+
+        // Lightbox for article images
+        const box = document.getElementById('img-lightbox');
+        const target = document.getElementById('img-lightbox-target');
+        document.querySelectorAll('.prose img').forEach((img) => {
+          img.addEventListener('click', () => {
+            if (!box || !target) return;
+            target.src = img.getAttribute('src') || '';
+            target.alt = img.getAttribute('alt') || '';
+            box.classList.add('open');
+          });
+        });
+        box?.addEventListener('click', () => box.classList.remove('open'));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') box?.classList.remove('open');
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostRow from '../components/PostRow.astro';
+import { getPublishedPosts, getYear } from '../utils/posts';
+
+const posts = await getPublishedPosts();
+const count = (arr: string[]) => {
+  const m = new Map<string, number>();
+  arr.forEach((x) => m.set(x, (m.get(x) ?? 0) + 1));
+  return Array.from(m.entries()).sort((a, b) => b[1] - a[1]);
+};
+const categories = count(posts.map((p) => p.data.category));
+const tags = count(posts.flatMap((p) => p.data.tags));
+
+const byYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const y = getYear(post.data.pubDate);
+  if (!byYear.has(y)) byYear.set(y, []);
+  byYear.get(y)!.push(post);
+}
+---
+
+<BaseLayout title="归档" description="所有文章时间线、分类与标签">
+  <div class="content-col">
+    <header class="page-head fade-up">
+      <div class="page-kicker"><span class="k">ls</span> -la ~/posts</div>
+      <h1 class="page-title">归档</h1>
+      <p class="page-desc">{posts.length} 篇文章，{categories.length} 个分类，{tags.length} 个标签。</p>
+    </header>
+
+    <div class="filter-pills fade-up d1" id="archive-filters">
+      <button class="filter-pill active" data-filter="all">全部<small>{posts.length}</small></button>
+      {categories.map(([cat, n]) => (
+        <button class="filter-pill" data-filter={`cat:${cat}`}>{cat}<small>{n}</small></button>
+      ))}
+      {tags.map(([tag, n]) => (
+        <button class="filter-pill tag" data-filter={`tag:${tag}`}>#{tag}<small>{n}</small></button>
+      ))}
+    </div>
+
+    <div class="fade-up d2">
+      {
+        Array.from(byYear.entries()).map(([year, list]) => (
+          <div class="year-block">
+            <h2 class="year-label"><b>{year}</b><span>{list.length} posts</span></h2>
+            <ul class="post-list">
+              {list.map((post) => <PostRow post={post} showExcerpt={false} />)}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('#archive-filters .filter-pill'));
+      const items = Array.from(document.querySelectorAll('.post-row'));
+      const groups = Array.from(document.querySelectorAll('.year-block'));
+      const apply = (btn, push) => {
+          buttons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const f = btn.getAttribute('data-filter') || 'all';
+          items.forEach((item) => {
+            const cat = item.getAttribute('data-category') || '';
+            const tags = (item.getAttribute('data-tags') || '').split(',').filter(Boolean);
+            let show = true;
+            if (f.startsWith('cat:')) show = cat === f.slice(4);
+            else if (f.startsWith('tag:')) show = tags.includes(f.slice(4));
+            item.hidden = !show;
+          });
+          groups.forEach((g) => {
+            g.hidden = !g.querySelector('.post-row:not([hidden])');
+          });
+          if (push) {
+            const url = new URL(location.href);
+            url.search = f === 'all' ? '' : `?${f.startsWith('cat:') ? 'cat' : 'tag'}=${encodeURIComponent(f.slice(4))}`;
+            history.replaceState(null, '', url);
+          }
+      };
+      buttons.forEach((btn) => btn.addEventListener('click', () => apply(btn, true)));
+      const params = new URLSearchParams(location.search);
+      const want = params.get('cat') ? `cat:${params.get('cat')}` : params.get('tag') ? `tag:${params.get('tag')}` : null;
+      const initial = want && buttons.find((b) => b.getAttribute('data-filter') === want);
+      if (initial) apply(initial, false);
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,274 @@
+{
+  "redirects": [
+    {
+      "source": "/index.php/archives/1/",
+      "destination": "/posts/start/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/1",
+      "destination": "/posts/start/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/1/",
+      "destination": "/posts/start/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/1",
+      "destination": "/posts/start/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/start/",
+      "destination": "/posts/start/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/start",
+      "destination": "/posts/start/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/start-page.html",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/start-page.html",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/14/",
+      "destination": "/posts/14/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/14",
+      "destination": "/posts/14/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/14/",
+      "destination": "/posts/14/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/14",
+      "destination": "/posts/14/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/16/",
+      "destination": "/posts/16/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/16",
+      "destination": "/posts/16/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/16/",
+      "destination": "/posts/16/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/16",
+      "destination": "/posts/16/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/17/",
+      "destination": "/posts/17/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/17",
+      "destination": "/posts/17/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/17/",
+      "destination": "/posts/17/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/17",
+      "destination": "/posts/17/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/22/",
+      "destination": "/posts/22/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/22",
+      "destination": "/posts/22/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/22/",
+      "destination": "/posts/22/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/22",
+      "destination": "/posts/22/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/23/",
+      "destination": "/posts/23/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/23",
+      "destination": "/posts/23/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/23/",
+      "destination": "/posts/23/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/23",
+      "destination": "/posts/23/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/24/",
+      "destination": "/posts/24/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/24",
+      "destination": "/posts/24/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/24/",
+      "destination": "/posts/24/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/24",
+      "destination": "/posts/24/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/26/",
+      "destination": "/posts/26/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/26",
+      "destination": "/posts/26/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/26/",
+      "destination": "/posts/26/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/26",
+      "destination": "/posts/26/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/27/",
+      "destination": "/posts/27/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/27",
+      "destination": "/posts/27/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/27/",
+      "destination": "/posts/27/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/27",
+      "destination": "/posts/27/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/friends.html",
+      "destination": "/friends/",
+      "permanent": true
+    },
+    {
+      "source": "/friends.html",
+      "destination": "/friends/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/30/",
+      "destination": "/posts/typecho/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/30",
+      "destination": "/posts/typecho/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/30/",
+      "destination": "/posts/typecho/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/30",
+      "destination": "/posts/typecho/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/typecho/",
+      "destination": "/posts/typecho/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/typecho",
+      "destination": "/posts/typecho/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/31/",
+      "destination": "/posts/weekly-3/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/31",
+      "destination": "/posts/weekly-3/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/31/",
+      "destination": "/posts/weekly-3/",
+      "permanent": true
+    },
+    {
+      "source": "/archives/31",
+      "destination": "/posts/weekly-3/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/weekly-3/",
+      "destination": "/posts/weekly-3/",
+      "permanent": true
+    },
+    {
+      "source": "/index.php/archives/weekly-3",
+      "destination": "/posts/weekly-3/",
+      "permanent": true
+    }
+  ]
+}

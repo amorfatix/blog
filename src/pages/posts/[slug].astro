@@ -1,0 +1,129 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import ArchivedComments from '../../components/ArchivedComments.astro';
+import Giscus from '../../components/Giscus.astro';
+import {
+  estimateReadingTime,
+  formatDate,
+  getPublishedPosts,
+  postExcerpt,
+  postSlug,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: postSlug(post) },
+    props: {
+      post,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  prevPost: CollectionEntry<'posts'> | null;
+  nextPost: CollectionEntry<'posts'> | null;
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const hasToc = headings.filter((h) => h.depth >= 2 && h.depth <= 4).length >= 2;
+const readingMinutes = estimateReadingTime(post.body);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={postExcerpt(post)}
+  canonicalPath={`/posts/${postSlug(post)}/`}
+>
+  <div class:list={['article-layout', { 'has-toc': hasToc }]}>
+    <article>
+      <header class="article-header fade-up">
+        <div class="page-kicker"><span class="k">cat</span> ~/posts/{postSlug(post)}.md</div>
+        <h1 class="article-title">{post.data.title}</h1>
+        <div class="article-meta">
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+          <span class="sep">/</span>
+          <a class="meta-cat" href={`/archives/?cat=${encodeURIComponent(post.data.category)}`}>{post.data.category}</a>
+          {post.data.tags.map((tag) => (
+            <a class="meta-tag" href={`/archives/?tag=${encodeURIComponent(tag)}`}>#{tag}</a>
+          ))}
+          <span class="sep">/</span>
+          <span>约 {readingMinutes} 分钟</span>
+        </div>
+      </header>
+
+      <div class="prose fade-up d1">
+        <Content />
+      </div>
+
+      <div class="article-end emoji">🌰</div>
+
+      {
+        (prevPost || nextPost) && (
+          <nav class="post-nav" aria-label="文章导航">
+            {prevPost ? (
+              <a class="post-nav-card" href={`/posts/${postSlug(prevPost)}/`}>
+                <span class="post-nav-label">← older</span>
+                <span class="post-nav-title">{prevPost.data.title}</span>
+              </a>
+            ) : (
+              <div />
+            )}
+            {nextPost && (
+              <a class="post-nav-card next" href={`/posts/${postSlug(nextPost)}/`}>
+                <span class="post-nav-label">newer →</span>
+                <span class="post-nav-title">{nextPost.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+
+      <section class="comments-section" id="comments">
+        <ArchivedComments cid={post.data.cid} />
+        <Giscus />
+      </section>
+    </article>
+
+    {hasToc && <TableOfContents headings={headings} />}
+  </div>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-wrapper')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrapper';
+        pre.parentNode?.insertBefore(wrap, pre);
+        const bar = document.createElement('div');
+        bar.className = 'code-bar';
+        const tab = document.createElement('span');
+        tab.className = 'code-tab';
+        const lang = pre.getAttribute('data-language') || 'text';
+        tab.textContent = lang === 'plaintext' ? 'text' : lang;
+        const btn = document.createElement('button');
+        btn.className = 'code-copy-btn';
+        btn.type = 'button';
+        btn.textContent = 'Copy';
+        bar.append(tab, btn);
+        wrap.append(bar, pre);
+        btn.addEventListener('click', async () => {
+          const text = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied!';
+            setTimeout(() => (btn.textContent = 'Copy'), 1500);
+          } catch {
+            btn.textContent = 'Failed';
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

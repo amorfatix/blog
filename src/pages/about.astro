@@ -1,0 +1,32 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchivedComments from '../components/ArchivedComments.astro';
+import Giscus from '../components/Giscus.astro';
+
+const page = await getEntry('pages', 'about');
+if (!page) {
+  throw new Error('Missing pages/about.md');
+}
+const { Content } = await render(page);
+---
+
+<BaseLayout title={page.data.title} description={page.data.description} canonicalPath="/about/">
+  <div class="content-col">
+    <article>
+      <header class="article-header fade-up">
+        <div class="page-kicker"><span class="k">cat</span> ~/about.md</div>
+        <h1 class="article-title">{page.data.title}</h1>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+
+      <section class="comments-section" id="comments">
+        <ArchivedComments cid={page.data.cid} />
+        <Giscus />
+      </section>
+    </article>
+  </div>
+</BaseLayout>

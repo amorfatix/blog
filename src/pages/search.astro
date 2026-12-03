@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="搜索" description="站内全文搜索">
+  <div class="content-col">
+    <header class="page-head fade-up">
+      <div class="page-kicker"><span class="k">grep</span> -r "..." ~/posts</div>
+      <h1 class="page-title">搜索</h1>
+      <p class="page-desc">在标题、正文、分类与标签里找找看。</p>
+    </header>
+
+    <div class="search-field fade-up d1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search-box" class="search-input" type="search" placeholder="miniob、typecho、weekly…" autocomplete="off" autofocus />
+    </div>
+    <p id="search-status" class="search-status">正在加载索引…</p>
+    <ul id="search-results" class="post-list search-results"></ul>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const box = document.getElementById('search-box');
+      const status = document.getElementById('search-status');
+      const list = document.getElementById('search-results');
+      let docs = [];
+
+      const escapeHtml = (s) =>
+        s.replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[c]);
+
+      const render = (items, query) => {
+        if (!list || !status) return;
+        if (!query) {
+          status.textContent = `已索引 ${docs.length} 篇文章，输入关键词开始搜索。`;
+          list.innerHTML = '';
+          return;
+        }
+        status.textContent = `找到 ${items.length} 篇匹配「${query}」的文章`;
+        const hl = (t) => {
+          const q = query.toLowerCase();
+          const lower = t.toLowerCase();
+          let out = '';
+          let from = 0;
+          let i = lower.indexOf(q);
+          while (q && i >= 0) {
+            out += escapeHtml(t.slice(from, i)) + '<mark>' + escapeHtml(t.slice(i, i + q.length)) + '</mark>';
+            from = i + q.length;
+            i = lower.indexOf(q, from);
+          }
+          return out + escapeHtml(t.slice(from));
+        };
+        const snippet = (d) => {
+          const i = d.text.toLowerCase().indexOf(query.toLowerCase());
+          if (i < 0) return d.description || '';
+          const s0 = Math.max(0, i - 40);
+          return (s0 > 0 ? '…' : '') + d.text.slice(s0, i + 80) + '…';
+        };
+        list.innerHTML = items
+          .map(
+            (d) => `
+          <li class="post-row">
+            <a href="/posts/${encodeURIComponent(d.slug)}/">
+              <span class="post-row-date">${escapeHtml(d.date.slice(5))}</span>
+              <div>
+                <h3 class="post-row-title">${hl(d.title)}</h3>
+                <p class="post-row-excerpt">${hl(snippet(d))}</p>
+                <div class="post-row-meta"><span class="meta-cat">${escapeHtml(d.category)}</span><span>${escapeHtml(d.date.slice(0, 4))}</span></div>
+              </div>
+            </a>
+          </li>`,
+          )
+          .join('');
+      };
+
+      fetch('/search-index.json')
+        .then((r) => r.json())
+        .then((data) => {
+          docs = data;
+          render([], '');
+        })
+        .catch(() => {
+          if (status) status.textContent = '索引加载失败';
+        });
+
+      box?.addEventListener('input', () => {
+        const q = box.value.trim().toLowerCase();
+        if (!q) return render([], '');
+        const matched = docs.filter(
+          (d) =>
+            d.title.toLowerCase().includes(q) ||
+            d.category.toLowerCase().includes(q) ||
+            d.tags.some((t) => t.toLowerCase().includes(q)) ||
+            d.text.toLowerCase().includes(q),
+        );
+        render(matched, box.value.trim());
+      });
+    })();
+  </script>
+</BaseLayout>

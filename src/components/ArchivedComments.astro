@@ -1,0 +1,28 @@
+---
+import { countCommentTree, getArchivedComments } from '../utils/posts';
+import CommentItem from './CommentItem.astro';
+
+interface Props {
+  cid: number;
+}
+
+const { cid } = Astro.props;
+const comments = getArchivedComments(cid);
+const total = countCommentTree(comments);
+---
+
+{
+  total > 0 && (
+    <div class="archived-comments">
+      <h2 class="section-heading">
+        <span>历史评论归档</span>
+        <span class="section-sub">Typecho 迁移保留 · {total} 条</span>
+      </h2>
+      <ul class="comment-list">
+        {comments.map((comment) => (
+          <CommentItem comment={comment} />
+        ))}
+      </ul>
+    </div>
+  )
+}

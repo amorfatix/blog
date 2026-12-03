@@ -1,0 +1,87 @@
+---
+import { siteConfig } from '../site.config';
+
+const { giscus } = siteConfig;
+const isConfigured = Boolean(giscus.repo && giscus.repoId && giscus.categoryId);
+---
+
+<div class="giscus-wrap">
+  <h2 class="section-heading">
+    <span>新评论</span>
+    <span class="section-sub">Powered by Giscus</span>
+  </h2>
+
+  {
+    isConfigured ? (
+      <div id="giscus-container" />
+    ) : (
+      <div class="giscus-notice">
+        新评论区已预留 Giscus（基于 GitHub Discussions，零服务器）。部署到 GitHub
+        后前往{' '}
+        <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer">
+          giscus.app
+        </a>{' '}
+        获取 <code>repoId</code> 和 <code>categoryId</code> 填入{' '}
+        <code>src/site.config.ts</code> 即可启用。
+      </div>
+    )
+  }
+</div>
+
+{
+  isConfigured && (
+    <script
+      is:inline
+      define:vars={{
+        repo: giscus.repo,
+        repoId: giscus.repoId,
+        category: giscus.category,
+        categoryId: giscus.categoryId,
+        mapping: giscus.mapping,
+        lang: giscus.lang,
+      }}
+    >
+      (() => {
+        const container = document.getElementById('giscus-container');
+        if (!container) return;
+        const theme =
+          document.documentElement.getAttribute('data-theme') === 'dark'
+            ? 'dark_dimmed'
+            : 'light';
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        script.setAttribute('data-repo', repo);
+        script.setAttribute('data-repo-id', repoId);
+        script.setAttribute('data-category', category);
+        script.setAttribute('data-category-id', categoryId);
+        script.setAttribute('data-mapping', mapping);
+        script.setAttribute('data-strict', '0');
+        script.setAttribute('data-reactions-enabled', '1');
+        script.setAttribute('data-emit-metadata', '0');
+        script.setAttribute('data-input-position', 'top');
+        script.setAttribute('data-theme', theme);
+        script.setAttribute('data-lang', lang);
+        container.appendChild(script);
+
+        // Keep Giscus in sync with the site's light/dark toggle
+        new MutationObserver(() => {
+          const frame = document.querySelector('iframe.giscus-frame');
+          if (!frame) return;
+          const t =
+            document.documentElement.getAttribute('data-theme') === 'dark'
+              ? 'dark_dimmed'
+              : 'light';
+          frame.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme: t } } },
+            'https://giscus.app',
+          );
+        }).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      })();
+    </script>
+  )
+}

@@ -1,0 +1,55 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+---
+
+{
+  tocHeadings.length >= 2 && (
+    <aside class="toc-aside" aria-label="文章目录">
+      <div class="toc-box">
+        <p class="toc-title">On this page</p>
+        <ul class="toc-list">
+          {tocHeadings.map((h) => (
+            <li class:list={['toc-item', `toc-depth-${h.depth}`]}>
+              <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                {h.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </aside>
+  )
+}
+
+<script is:inline>
+  (() => {
+    const links = Array.from(document.querySelectorAll('[data-toc-link]'));
+    if (!links.length) return;
+    const headings = links
+      .map((a) => document.getElementById(a.getAttribute('data-toc-link') || ''))
+      .filter(Boolean);
+
+    const setActive = (id) => {
+      links.forEach((a) => {
+        a.classList.toggle('active', a.getAttribute('data-toc-link') === id);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target?.id) setActive(visible.target.id);
+      },
+      { rootMargin: '-15% 0px -70% 0px' },
+    );
+
+    headings.forEach((h) => observer.observe(h));
+  })();
+</script>

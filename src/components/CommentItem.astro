@@ -1,0 +1,50 @@
+---
+import { avatarColor, type ArchivedCommentNode } from '../utils/posts';
+
+interface Props {
+  comment: ArchivedCommentNode;
+}
+
+const { comment } = Astro.props;
+const initial = Array.from(comment.author.trim())[0] ?? '?';
+---
+
+<li class="comment-card" id={`comment-${comment.coid}`}>
+  <span class="comment-avatar" style={`--avatar:${avatarColor(comment.author)}`} aria-hidden="true">{initial}</span>
+  <div class="comment-main">
+  <div class="comment-header">
+    {
+      comment.url ? (
+        <a
+          class="comment-author"
+          href={comment.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+        >
+          {comment.author}
+        </a>
+      ) : (
+        <span class="comment-author">{comment.author}</span>
+      )
+    }
+    {comment.isAuthor && <span class="comment-badge">博主</span>}
+    {
+      comment.type === 'pingback' && (
+        <span class="comment-badge pingback">引用通告</span>
+      )
+    }
+    <time class="comment-date">{comment.date}</time>
+  </div>
+  <p class="comment-body">{comment.text}</p>
+  </div>
+
+  {
+    comment.replies && comment.replies.length > 0 && (
+      <ul class="comment-replies">
+        {comment.replies.map((reply) => (
+          <Astro.self comment={reply} />
+        ))}
+      </ul>
+    )
+  }
+</li>

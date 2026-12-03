@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import {
+  cleanExcerpt,
+  countCommentTree,
+  estimateReadingTime,
+  formatMonthDay,
+  getArchivedComments,
+  postExcerpt,
+  postSlug,
+} from '../utils/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  showExcerpt?: boolean;
+}
+
+const { post, showExcerpt = true } = Astro.props;
+const comments = countCommentTree(getArchivedComments(post.data.cid));
+const minutes = estimateReadingTime(post.body);
+const excerpt = cleanExcerpt(postExcerpt(post));
+---
+
+<li
+  class="post-row"
+  data-category={post.data.category}
+  data-tags={post.data.tags.join(',')}
+>
+  <a href={`/posts/${postSlug(post)}/`}>
+    <time class="post-row-date" datetime={post.data.pubDate.toISOString()}>
+      {formatMonthDay(post.data.pubDate)}
+    </time>
+    <div>
+      <h3 class="post-row-title">{post.data.title}</h3>
+      {showExcerpt && excerpt && <p class="post-row-excerpt">{excerpt}</p>}
+      <div class="post-row-meta">
+        <span class="meta-cat">{post.data.category}</span>
+        {post.data.tags.slice(0, 3).map((t) => <span class="meta-tag">#{t}</span>)}
+        <span>{minutes} min</span>
+        {comments > 0 && <span>{comments} comments</span>}
+      </div>
+    </div>
+  </a>
+</li>
