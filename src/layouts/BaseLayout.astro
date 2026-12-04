@@ -94,7 +94,13 @@ const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
         </div>
         <div class="statusbar-group">
           <a href="/rss.xml">RSS</a>
-          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{siteConfig.icp}</a>
+          {
+            siteConfig.icp && (
+              <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
+                {siteConfig.icp}
+              </a>
+            )
+          }
           <span>UTF-8</span>
           <span>Quiet Light</span>
         </div>
@@ -121,13 +127,17 @@ const canonicalUrl = new URL(canonicalPath, siteConfig.siteUrl).toString();
           }
         });
 
+        const days = Math.max(
+          1,
+          Math.round((Date.now() / 1000 - startTimestamp) / 86400),
+        );
         const daysEl = document.getElementById('site-days');
         if (daysEl) {
-          const days = Math.max(
-            1,
-            Math.round((Date.now() / 1000 - startTimestamp) / 86400),
-          );
           daysEl.textContent = `已运行 ${days} 天`;
+        }
+        const heroDaysEl = document.getElementById('hero-days');
+        if (heroDaysEl) {
+          heroDaysEl.textContent = String(days);
         }
 
         // Header border + reading progress

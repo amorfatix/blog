@@ -7,7 +7,7 @@ export const siteConfig = {
   author: 'amor',
   /** Typecho 建站时间: 2025-06-27 00:15:00 +08:00 */
   startTimestamp: 1750954500,
-  icp: '豫ICP备2023035002号-1',
+  icp: '',
   nav: [
     { label: '文章', href: '/' },
     { label: '归档', href: '/archives/' },

@@ -16,12 +16,11 @@ const days = Math.max(1, Math.round((Date.now() / 1000 - siteConfig.startTimesta
 
 <BaseLayout>
   <section class="hero">
-    <div class="hero-avatar emoji fade-up">{siteConfig.emoji}</div>
-    <h1 class="hero-title fade-up d1">{siteConfig.title}</h1>
-    <p class="hero-sub fade-up d2">{siteConfig.subtitle}</p>
-    <div class="hero-code fade-up d3">
+    <h1 class="hero-title fade-up">{siteConfig.title}</h1>
+    <p class="hero-sub fade-up d1">{siteConfig.subtitle}</p>
+    <div class="hero-code fade-up d2">
       <div><span class="k">const</span> <span class="f">me</span> = {'{'} posts: <span class="n">{posts.length}</span>, topics: [<span class="s">'折腾'</span>, <span class="s">'学习笔记'</span>, <span class="s">'周记'</span>] {'}'};</div>
-      <div><span class="c">// 写于 {days} 天里的碎片</span></div>
+      <div><span class="c">// 写于 <span id="hero-days">{days}</span> 天里的碎片</span></div>
     </div>
   </section>
 
